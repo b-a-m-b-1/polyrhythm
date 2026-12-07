@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f7fb">
+  <meta name="description" content="Слушайте, разбирайте и отстукивайте полиритмы из двух голосов.">
+  <title>Полиритм — тренажёр полиритмии</title>
+  <link rel="stylesheet" href="styles.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <div class="shell topbar-inner">
+      <a class="brand" href="./" aria-label="Полиритм, на главную">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        Полиритм
+      </a>
+      <button class="help-button" id="show-help"><span aria-hidden="true">?</span> Как играть</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <div class="intro">
+      <h1>Тренажёр полиритмии</h1>
+      <p>Два ритма в одном цикле. Сначала послушайте, затем попробуйте сыграть сами.</p>
+    </div>
+
+    <div class="workspace">
+      <section class="settings" aria-labelledby="settings-heading">
+        <h2 id="settings-heading">Настройки</h2>
+        <fieldset class="ratio-field">
+          <legend>Соотношение</legend>
+          <div class="ratios" id="presets" role="group" aria-label="Готовые соотношения">
+            <button data-ratio="3:2" type="button" aria-pressed="true">3 : 2</button>
+            <button data-ratio="3:4" type="button" aria-pressed="false">3 : 4</button>
+            <button data-ratio="5:2" type="button" aria-pressed="false">5 : 2</button>
+            <button data-ratio="5:3" type="button" aria-pressed="false">5 : 3</button>
+            <button data-ratio="7:4" type="button" aria-pressed="false">7 : 4</button>
+          </div>
+          <details class="custom" id="custom">
+            <summary>Своё соотношение</summary>
+            <form id="custom-form" class="custom-form">
+              <input id="custom-a" type="number" min="1" max="12" step="1" required value="3" aria-label="Ударов в верхнем голосе">
+              <span aria-hidden="true">:</span>
+              <input id="custom-b" type="number" min="1" max="12" step="1" required value="2" aria-label="Ударов в нижнем голосе">
+              <button type="submit">ОК</button>
+            </form>
+          </details>
+        </fieldset>
+
+        <div class="tempo-field">
+          <div class="tempo-heading" id="tempo-heading">Темп нижнего голоса</div>
+          <div class="tempo-control">
+            <button id="slower" type="button" aria-label="Уменьшить темп на 1 BPM">−</button>
+            <div class="tempo-readout"><output id="bpm" aria-labelledby="tempo-heading" aria-live="off">60</output> <span>BPM</span></div>
+            <button id="faster" type="button" aria-label="Увеличить темп на 1 BPM">+</button>
+          </div>
+          <div class="starting-tempo" id="starting-tempo" hidden></div>
+          <input type="range" id="tempo" min="30" max="600" step="1" value="60" aria-label="Темп нижнего голоса, ударов в минуту">
+          <div class="range-labels" aria-hidden="true"><span>30</span><span>600</span></div>
+        </div>
+
+        <div class="volume-field">
+          <label for="volume">Громкость</label>
+          <output id="volume-value" for="volume">70%</output>
+          <input type="range" id="volume" min="0" max="100" value="70">
+        </div>
+
+        <div class="acceleration">
+          <label class="acceleration-toggle" id="accel-toggle"><input type="checkbox" id="accel-enabled" aria-controls="accel-options"> Автоускорение</label>
+          <div class="tempo-heading" id="race-accel-heading" hidden>Ускорение в забеге</div>
+          <div class="acceleration-options" id="accel-options" hidden>
+            <label for="accel-step">Прибавка за шаг, BPM</label>
+            <input id="accel-step" type="number" min="1" max="20" step="1" value="5">
+            <label for="accel-cycles">Циклов между шагами</label>
+            <input id="accel-cycles" type="number" min="1" max="64" step="1" value="4">
+            <label for="accel-target" id="accel-target-label">Предельный темп, BPM</label>
+            <input id="accel-target" type="number" min="30" max="600" step="1" value="100">
+            <p id="accel-note" hidden>Для ускорения задайте предел выше начального темпа.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="studio" aria-labelledby="ratio-heading" id="studio" data-mode="listen">
+        <header class="studio-heading">
+          <div>
+            <div class="studio-label">Ритмическая сетка</div>
+            <h2 id="ratio-heading"><span id="ratio-a">3</span><span class="ratio-colon">:</span><span id="ratio-b">2</span></h2>
+          </div>
+          <div class="studio-actions">
+            <div class="modes" role="group" aria-label="Режим работы">
+              <button id="listen" type="button" aria-pressed="true">Слушать</button>
+              <button id="practice" type="button" aria-pressed="false">Тренироваться</button>
+              <button id="race" type="button" aria-pressed="false">Забег</button>
+            </div>
+            <button id="swap-rows" class="swap-button" type="button">Поменять строки местами</button>
+            <button id="swap-sounds" class="swap-button" type="button" aria-pressed="false">Поменять звуки местами</button>
+          </div>
+        </header>
+
+        <div class="diagram">
+          <div class="track-controls">
+            <div class="track-details lane-a">
+              <span class="track-name"><i aria-hidden="true"></i> Верхний</span>
+              <button class="sound-toggle" type="button" data-position="0" aria-pressed="true" aria-label="Звук верхнего голоса">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 10v4h4l4 4V6l-4 4H4Z"/><path class="sound-on" d="M16 9a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"/><path class="sound-off" d="m16 10 5 5m0-5-5 5"/></svg>
+              </button>
+            </div>
+            <div class="track-details lane-b">
+              <span class="track-name"><i aria-hidden="true"></i> Нижний</span>
+              <button class="sound-toggle" type="button" data-position="1" aria-pressed="true" aria-label="Звук нижнего голоса">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 10v4h4l4 4V6l-4 4H4Z"/><path class="sound-on" d="M16 9a4 4 0 0 1 0 6m2-8a7 7 0 0 1 0 10"/><path class="sound-off" d="m16 10 5 5m0-5-5 5"/></svg>
+              </button>
+            </div>
+          </div>
+          <div class="plot" aria-hidden="true">
+            <div class="grid" id="grid"></div>
+            <div class="beats lane-a" id="beats-a"></div>
+            <div class="beats lane-b" id="beats-b"></div>
+            <div class="playhead" id="playhead"></div>
+          </div>
+          <div class="plot-caption" aria-hidden="true"><span>Начало цикла</span><span>Повтор</span></div>
+        </div>
+
+        <div class="transport">
+          <button type="button" class="play-button" id="play">
+            <svg viewBox="0 0 20 20" aria-hidden="true"><path id="play-icon" d="M6 3.5 16 10 6 16.5Z"/></svg>
+            <span id="play-label">Запустить</span>
+          </button>
+          <span class="transport-status" id="status" role="status">Готово к запуску</span>
+          <span class="shortcut"><kbd>Пробел</kbd></span>
+        </div>
+
+        <p class="race-rule" id="race-rule" hidden></p>
+
+        <div class="pads" id="pads" hidden>
+          <button type="button" class="pad lane-b" id="pad-lower"><span>Левая рука</span><span class="pad-row">Нижний удар</span></button>
+          <button type="button" class="pad lane-a" id="pad-upper"><span>Правая рука</span><span class="pad-row">Верхний удар</span></button>
+          <p class="keyboard-hint">Клавиши для левой руки лежат левее <kbd>Y</kbd>, <kbd>H</kbd>, <kbd>B</kbd>, для правой — правее <kbd>U</kbd>, <kbd>H</kbd>, <kbd>N</kbd>.</p>
+        </div>
+      </section>
+    </div>
+
+    <section class="scorecard" id="scorecard" aria-labelledby="score-heading" hidden>
+      <div class="score-heading">
+        <h2 id="score-heading">Точность</h2>
+        <p id="score-note">После вводного цикла отстукивайте один голос или оба. У каждого свой счёт.</p>
+      </div>
+      <div class="results" id="results"></div>
+    </section>
+
+    <section class="exercise" aria-labelledby="exercise-heading">
+      <div class="exercise-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none"><path d="M12 18v-2m-3 5h6M8 14a6 6 0 1 1 8 0c-.7.6-1 1.2-1 2H9c0-.8-.3-1.4-1-2Z"/></svg>
+      </div>
+      <div>
+        <h2 id="exercise-heading">Как разучить 3 : 2</h2>
+        <p id="exercise-text">Держите два ровных удара левой рукой. Ударьте обеими руками в начале, затем правой, левой и снова правой. Паузы между этими четырьмя ударами различаются.</p>
+        <div id="sequence" class="sequence" aria-label="Порядок ударов"></div>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="help" aria-labelledby="help-heading">
+    <div class="dialog-header"><h2 id="help-heading">Как играть</h2><form method="dialog"><button type="submit" aria-label="Закрыть">×</button></form></div>
+    <ol>
+      <li><strong>Послушайте полиритм.</strong> Числа задают количество равномерных ударов каждого голоса за один цикл. Начало цикла у них общее.</li>
+      <li><strong>Разучите один голос.</strong> Кнопками с динамиками можно отключать дорожки по отдельности. Кнопка «Поменять звуки местами» меняет тембры метронома и ваших ударов. Начните медленно и следите за линией на сетке.</li>
+      <li><strong>Попробуйте сыграть.</strong> В режиме «Тренироваться» дождитесь конца вводного цикла. Для нижней строки используйте клавиши левее <kbd>Y</kbd>, <kbd>H</kbd>, <kbd>B</kbd>, для верхней — правее <kbd>U</kbd>, <kbd>H</kbd>, <kbd>N</kbd>. Эти пять клавиш нейтральны. Можно также нажимать экранные кнопки. Чтобы передать ритм другой руке, нажмите «Поменять строки местами».</li>
+      <li><strong>Ускоряйтесь постепенно.</strong> Включите «Автоускорение» в настройках. Темп повышается после заданного числа полных циклов и удерживается на пределе. Вводный цикл в этот счёт не входит.</li>
+      <li><strong>Устройте забег.</strong> Выберите распределение рук до старта и играйте обеими руками в растущем темпе. После каждого полного цикла тренажёр суммирует пропуски и лишние удары за последние четыре цикла отдельно для каждой руки. Забег заканчивается, когда сумма ошибок одной руки превышает удвоенное число её ударов в одном цикле.</li>
+    </ol>
+  </dialog>
+
+  <dialog class="race-result" id="race-result" aria-labelledby="race-title">
+    <div class="race-brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span> Полиритм</div>
+    <h2 id="race-title">Результат забега</h2>
+    <div class="race-hero">
+      <div><p>Соотношение</p><strong id="race-ratio"></strong></div>
+      <div>
+        <p>Достигнутый темп</p><strong id="race-peak"></strong> <span>BPM</span>
+        <p class="race-hand" id="race-hand"></p>
+        <p class="race-tempo-origin">Старт <b id="race-start"></b></p>
+      </div>
+    </div>
+    <div class="race-overview">
+      <p class="race-cycle-count"><strong id="race-cycles"></strong> <span>Полных циклов</span></p>
+      <div class="race-accuracy">
+        <p><span>Точность</span> <strong id="race-accuracy"></strong></p>
+        <meter class="race-meter" id="race-accuracy-meter" min="0" max="100" value="0" aria-hidden="true"></meter>
+      </div>
+    </div>
+    <section class="race-strikes" aria-labelledby="race-strikes-heading">
+      <h3 id="race-strikes-heading">Удары</h3>
+      <dl>
+        <div><dt>Попадания</dt><dd id="race-hits"></dd></div>
+        <div><dt>Пропуски</dt><dd id="race-misses"></dd></div>
+        <div><dt>Лишние удары</dt><dd id="race-extras"></dd></div>
+      </dl>
+    </section>
+    <p class="race-reason" id="race-reason"></p>
+    <dl class="race-window-errors" aria-label="Ошибки за последние четыре цикла">
+      <div><dt>Левая рука</dt><dd id="race-errors-left"></dd></div>
+      <div><dt>Правая рука</dt><dd id="race-errors-right"></dd></div>
+    </dl>
+    <form method="dialog" class="race-actions">
+      <button type="submit" class="swap-button" autofocus>Закрыть</button>
+      <button type="button" id="race-again" class="play-button">Новый забег</button>
+    </form>
+  </dialog>
+</body>
+</html>
